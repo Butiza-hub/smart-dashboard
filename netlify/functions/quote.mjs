@@ -35,5 +35,3 @@ export default async (request) => {
     return Response.json({ error: 'Quotes are unavailable right now' }, { status: 502 })
   }
 }
-
-export const config = { path: '/api/quote' }

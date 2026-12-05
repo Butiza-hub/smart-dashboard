@@ -11,6 +11,16 @@ const FEEDS = {
   uk: 'https://feeds.bbci.co.uk/news/uk/rss.xml',
 }
 
+// Only plain https addresses are passed on to the page.
+function safeUrl(value) {
+  try {
+    const url = new URL(String(value))
+    return url.protocol === 'https:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
 export default async (request) => {
   const region = new URL(request.url).searchParams.get('region') ?? 'world'
   const feed = FEEDS[region]
@@ -28,13 +38,16 @@ export default async (request) => {
     const raw = parser.parse(xml)?.rss?.channel?.item ?? []
     const list = Array.isArray(raw) ? raw : [raw]
 
-    const items = list.slice(0, 20).map((item) => ({
-      title: String(item.title ?? ''),
-      summary: String(item.description ?? ''),
-      link: String(item.link ?? ''),
-      published: String(item.pubDate ?? ''),
-      image: item['media:thumbnail']?.['@_url'] ?? null,
-    }))
+    const items = list
+      .map((item) => ({
+        title: String(item.title ?? ''),
+        summary: String(item.description ?? ''),
+        link: safeUrl(item.link),
+        published: String(item.pubDate ?? ''),
+        image: safeUrl(item['media:thumbnail']?.['@_url']),
+      }))
+      .filter((story) => story.link && story.title)
+      .slice(0, 20)
 
     return Response.json(
       { region, source: 'BBC News', items },
@@ -44,5 +57,3 @@ export default async (request) => {
     return Response.json({ error: 'News is unavailable right now' }, { status: 502 })
   }
 }
-
-export const config = { path: '/api/news' }

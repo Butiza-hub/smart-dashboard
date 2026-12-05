@@ -1,61 +1,48 @@
-import { XMLParser } from 'fast-xml-parser'
-
-const FEEDS = {
-  world: 'https://feeds.bbci.co.uk/news/world/rss.xml',
-  africa: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml',
-  europe: 'https://feeds.bbci.co.uk/news/world/europe/rss.xml',
-  asia: 'https://feeds.bbci.co.uk/news/world/asia/rss.xml',
-  'middle-east': 'https://feeds.bbci.co.uk/news/world/middle_east/rss.xml',
-  'us-canada': 'https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml',
-  'latin-america': 'https://feeds.bbci.co.uk/news/world/latin_america/rss.xml',
-  uk: 'https://feeds.bbci.co.uk/news/uk/rss.xml',
-}
-
-// Only plain https addresses are passed on to the page.
-function safeUrl(value) {
-  try {
-    const url = new URL(String(value))
-    return url.protocol === 'https:' ? url.href : null
-  } catch {
-    return null
-  }
+const ENDPOINTS = {
+  'now-playing': '/movie/now_playing',
+  trending: '/trending/movie/day',
+  popular: '/movie/popular',
+  upcoming: '/movie/upcoming',
+  'top-rated': '/movie/top_rated',
 }
 
 export default async (request) => {
-  const region = new URL(request.url).searchParams.get('region') ?? 'world'
-  const feed = FEEDS[region]
+  const url = new URL(request.url)
+  const list = url.searchParams.get('list') ?? 'now-playing'
+  const path = ENDPOINTS[list]
 
-  if (!feed) {
-    return Response.json({ error: 'Unknown region' }, { status: 400 })
+  if (!path) {
+    return Response.json({ error: 'Unknown list' }, { status: 400 })
   }
+
+  const key = process.env.TMDB_API_KEY
+  if (!key) {
+    return Response.json({ error: 'The movie service is not configured' }, { status: 500 })
+  }
+
+  const params = new URLSearchParams({ api_key: key, language: 'en-US', page: '1' })
+  const region = (url.searchParams.get('region') ?? '').toUpperCase()
+  if (/^[A-Z]{2}$/.test(region)) params.set('region', region)
 
   try {
-    const res = await fetch(feed)
-    if (!res.ok) throw new Error(`Feed returned ${res.status}`)
+    const res = await fetch(`https://api.themoviedb.org/3${path}?${params}`)
+    if (!res.ok) throw new Error(`TMDB returned ${res.status}`)
+    const data = await res.json()
 
-    const xml = await res.text()
-    const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
-    const raw = parser.parse(xml)?.rss?.channel?.item ?? []
-    const list = Array.isArray(raw) ? raw : [raw]
-
-    const items = list
-      .map((item) => ({
-        title: String(item.title ?? ''),
-        summary: String(item.description ?? ''),
-        link: safeUrl(item.link),
-        published: String(item.pubDate ?? ''),
-        image: safeUrl(item['media:thumbnail']?.['@_url']),
-      }))
-      .filter((story) => story.link && story.title)
-      .slice(0, 20)
+    const movies = (data.results ?? []).slice(0, 20).map((movie) => ({
+      id: movie.id,
+      title: movie.title,
+      overview: movie.overview,
+      poster: movie.poster_path ? `https://image.tmdb.org/t/p/w342${movie.poster_path}` : null,
+      rating: movie.vote_average ? Math.round(movie.vote_average * 10) / 10 : null,
+      released: movie.release_date ?? '',
+    }))
 
     return Response.json(
-      { region, source: 'BBC News', items },
-      { headers: { 'Cache-Control': 'public, max-age=300' } },
+      { list, movies },
+      { headers: { 'Cache-Control': 'public, max-age=1800' } },
     )
   } catch {
-    return Response.json({ error: 'News is unavailable right now' }, { status: 502 })
+    return Response.json({ error: 'Movies are unavailable right now' }, { status: 502 })
   }
 }
-
-export const config = { path: '/api/news' }
