@@ -791,3 +791,184 @@ p {
 .location .label {
   margin-bottom: 12px;
 }
+
+/* ---------- phones and small tablets ---------- */
+@media (max-width: 720px) {
+  .landing,
+  .wxpage {
+    min-height: 100svh;
+  }
+
+  /* Landing: clock on top, temperature tile above the nav */
+  .panel-time {
+    top: 12px;
+    left: 12px;
+    padding: 16px 18px 18px;
+  }
+
+  .clock {
+    font-size: clamp(64px, 22vw, 96px);
+  }
+
+  .temp-box {
+    top: auto;
+    right: 12px;
+    bottom: 120px;
+    left: 12px;
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    text-align: left;
+  }
+
+  .temp {
+    font-size: 40px;
+  }
+
+  /* Navigation: two rows so every name fits */
+  .nav {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-width: 1px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .nav a {
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(159, 176, 216, 0.3);
+  }
+
+  .nav a:nth-child(4),
+  .nav a:last-child {
+    border-right: 0;
+  }
+
+  .nav a:nth-child(n + 5) {
+    border-bottom: 0;
+  }
+
+  /* Inner pages */
+  .home-mark {
+    top: 12px;
+    left: 12px;
+    min-height: 40px;
+    padding: 0 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .page,
+  .wxpage {
+    padding: 64px 12px 150px;
+  }
+
+  .wx-panel,
+  .wx-panel.wide {
+    min-height: 0;
+    padding: 20px 14px;
+  }
+
+  .wx-panel .big {
+    font-size: 40px;
+  }
+
+  .wx-panel .muted {
+    font-size: 14px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cv {
+    font-size: 22px;
+  }
+
+  .wx-panel .week li {
+    grid-template-columns: 52px 1fr 48px auto;
+    gap: 8px;
+    padding: 9px 0;
+    font-size: 13px;
+  }
+
+  .viewing {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .tabs button {
+    padding: 0 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .regions button {
+    flex: 1 1 90px;
+  }
+
+  /* Settings */
+  .setting {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .setting .tabs {
+    min-width: 0;
+  }
+
+  .select {
+    width: 100%;
+  }
+
+  /* World clock, news, movies, quotes */
+  .wtime {
+    font-size: 48px;
+  }
+
+  .ws {
+    font-size: 20px;
+  }
+
+  .clockcard {
+    padding: 18px;
+  }
+
+  .story img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .posters {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+  }
+
+  .quote {
+    margin-top: 24px;
+  }
+}
+
+/* ---------- keyboard focus and reduced motion ---------- */
+:focus-visible {
+  outline: 2px solid #f2a33a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
