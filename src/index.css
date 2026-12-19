@@ -1099,3 +1099,56 @@ p {
     font-size: 40px;
   }
 }
+
+/* ---------- room for the "Powered by Netlify" badge ---------- */
+/* The badge sits bottom-right and can't be moved. Set both to 0px if it goes. */
+:root {
+  --badge-w: 180px;
+  --badge-h: 56px;
+}
+
+/* Desktop and tablets: lift the nav above the badge */
+.nav {
+  bottom: calc(32px + var(--badge-h));
+}
+
+.page,
+.wxpage {
+  padding-bottom: calc(120px + var(--badge-h));
+}
+
+/* Phones, portrait */
+@media (max-width: 720px) {
+  .nav {
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--badge-h) + 8px);
+    border-width: 1px;
+  }
+
+  .temp-box {
+    bottom: calc(var(--badge-h) + 120px);
+  }
+
+  .page,
+  .wxpage {
+    padding-bottom: calc(var(--badge-h) + 150px);
+  }
+}
+
+/* Phones, landscape: the badge sits beside the nav instead */
+@media (orientation: landscape) and (max-height: 520px) {
+  .nav {
+    right: calc(8px + var(--badge-w));
+    bottom: 8px;
+  }
+
+  .temp-box {
+    bottom: auto;
+  }
+
+  .page,
+  .wxpage {
+    padding-bottom: 64px;
+  }
+}
