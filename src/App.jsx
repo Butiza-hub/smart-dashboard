@@ -7,6 +7,7 @@ import Markets from './pages/Markets.jsx'
 import Inspiration from './pages/Inspiration.jsx'
 import Movies from './pages/Movies.jsx'
 import Settings from './pages/Settings.jsx'
+import FullscreenButton from './components/FullscreenButton.jsx'
 
 const links = [
   ['Time', '/time'],
@@ -30,6 +31,8 @@ export default function App() {
           Smart Dashboard
         </Link>
       )}
+
+      <FullscreenButton />
 
       <Routes>
         <Route path="/" element={<Landing />} />
