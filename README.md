@@ -1,16 +1,88 @@
-# React + Vite
+# Smart Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal dashboard for the things I check every day: the time, the weather, the news, the markets, a daily quote and what's on at the cinema. It works on a desktop and on a phone, in portrait and landscape.
 
-Currently, two official plugins are available:
+**Live site: [smart-dashboard-btz.netlify.app](https://smart-dashboard-btz.netlify.app/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<p align="center">
+  <img src="docs/landing.png" alt="The landing page: a large clock over a mountain scene, the temperature, and the navigation bar" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/weather.png" alt="The Weather page: current conditions and a 7-day forecast" width="260">
+</p>
 
-## React Compiler
+## What it does
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Time:** a world clock alongside your local time.
+- **Weather:** current conditions and a 7-day forecast. It asks for your location, and if you say no it falls back to Johannesburg.
+- **News:** headlines from the BBC.
+- **Markets:** live market widgets from TradingView.
+- **Inspiration:** a quote of the day.
+- **Movies:** film lists by region, from TMDB.
+- **Settings:** units (including °F), a fixed city and other preferences, saved in your browser.
 
-## Expanding the ESLint configuration
+The layout adapts to phones. In landscape on a phone there is a full-screen button in the top right corner, which hides the browser's address bar. Keyboard focus is always visible, and animations are switched off for visitors who ask their device for reduced motion.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Built with
+
+- [React](https://react.dev/) and [Vite](https://vitejs.dev/)
+- [React Router](https://reactrouter.com/)
+- [Netlify](https://www.netlify.com/) for hosting and serverless functions
+- Data from Open-Meteo, BBC News, ZenQuotes, TMDB and TradingView (see Credits)
+
+## Run it locally
+
+You need Node.js and a free [TMDB API key](https://www.themoviedb.org/settings/api).
+
+```bash
+git clone https://github.com/Butiza-Hub/smart-dashboard.git
+cd smart-dashboard
+npm install
+```
+
+Create a file called `.env` in the project root with one line:
+
+```
+TMDB_API_KEY=your_key_here
+```
+
+Then start the site with the Netlify tool, so the server functions run too:
+
+```bash
+npx netlify dev --offline
+```
+
+Open <http://localhost:8888>.
+
+`npm run dev` also works, but it starts only the front end. News, Movies and Inspiration need the functions, so they won't load that way.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the Vite dev server (front end only) |
+| `npm run build` | Builds the site into `dist` |
+| `npm run preview` | Serves the built site locally |
+| `npm run lint` | Checks the code with ESLint |
+
+## How it's built
+
+**Server functions.** News, Movies and Inspiration don't call their sources straight from the browser. They go through three small functions in `netlify/functions`, for a few reasons:
+
+- The TMDB key stays on the server, in an environment variable. It is never shipped to visitors.
+- The functions check what they receive. The movies function rejects an unknown list or region and returns a clear error when the key is missing. The news function drops any link that isn't `https`.
+- The quote function has a fallback. If ZenQuotes fails, it asks DummyJSON, and if both fail, the page shows a plain message instead of breaking.
+
+**Phone layout.** The site was designed on a desktop first, then adapted with a set of rules for narrow screens and for short, wide ones (a phone on its side). I tested it on a real phone rather than only in a browser's device mode, because address bars, fonts and tap sizes behave differently on the real thing.
+
+**Hosting.** Netlify rebuilds and publishes the site on every push to `main`. The free plan adds a "Powered by Netlify" badge at the bottom right. It can't be moved, so the layout leaves room for it.
+
+## Credits
+
+- The landing page background image was generated with AI.
+- Weather data: [Open-Meteo](https://open-meteo.com/).
+- News: [BBC News](https://www.bbc.co.uk/news).
+- Quotes: [ZenQuotes](https://zenquotes.io/), with [DummyJSON](https://dummyjson.com/) as a backup.
+- Market widgets: [TradingView](https://www.tradingview.com/).
+- This product uses the TMDB API but is not endorsed or certified by [TMDB](https://www.themoviedb.org/).
+
+## Author
+
+Built by Daniel Buti Dipeere. See more of my work in my [portfolio](https://butiza-hub.github.io/portfolio-website-dipeere/).
