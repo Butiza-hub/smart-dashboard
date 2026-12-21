@@ -9,7 +9,7 @@ const ENDPOINTS = {
 export default async (request) => {
   const url = new URL(request.url)
   const list = url.searchParams.get('list') ?? 'now-playing'
-  const path = ENDPOINTS[list]
+  const path = Object.hasOwn(ENDPOINTS, list) ? ENDPOINTS[list] : undefined
 
   if (!path) {
     return Response.json({ error: 'Unknown list' }, { status: 400 })
