@@ -15,6 +15,7 @@ async function fromDummy() {
   const res = await fetch('https://dummyjson.com/quotes/random')
   if (!res.ok) throw new Error('Fallback failed')
   const data = await res.json()
+  if (!data?.quote) throw new Error('Fallback returned no quote')
   return { text: data.quote, author: data.author, source: 'DummyJSON' }
 }
 
