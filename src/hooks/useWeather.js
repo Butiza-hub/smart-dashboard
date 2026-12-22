@@ -123,6 +123,8 @@ export default function useWeather(selected = null) {
           windSpeed: Math.round(data.current.wind_speed_10m),
           windDirection: data.current.wind_direction_10m,
           condition: CONDITIONS[data.current.weather_code] ?? 'Unknown',
+          weatherCode: data.current.weather_code,
+          utcOffsetSeconds: data.utc_offset_seconds,
           place: spot.name,
           days,
           hours,
