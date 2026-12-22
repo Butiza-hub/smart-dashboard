@@ -4,3 +4,9 @@ export function toMinutes(time) {
 
   return Number(match[1]) * 60 + Number(match[2])
 }
+
+export function localMinutes(now, offsetSeconds) {
+  const localMs = now + offsetSeconds * 1000
+
+  return Math.floor(localMs / 60000) % 1440
+}
