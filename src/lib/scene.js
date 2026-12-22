@@ -1,3 +1,5 @@
+import { localMinutes, toMinutes } from './clock.js'
+
 const FADE_MINUTES = 60
 const FALLBACK = { sunrise: 6 * 60, sunset: 18 * 60 }
 
@@ -10,4 +12,12 @@ export function getScene({ minutes, sunrise, sunset }) {
   const dayAmount = Math.min(afterSunrise, beforeSunset)
 
   return { nightOpacity: 1 - dayAmount }
+}
+
+export function sceneFor({ now, offsetSeconds, sunrise, sunset }) {
+  return getScene({
+    minutes: localMinutes(now, offsetSeconds),
+    sunrise: toMinutes(sunrise),
+    sunset: toMinutes(sunset),
+  })
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getScene } from '../../src/lib/scene.js'
+import { getScene, sceneFor } from '../../src/lib/scene.js'
 
 const day = { sunrise: 6 * 60 + 47, sunset: 19 * 60 + 3 }
 
@@ -33,5 +33,18 @@ describe('getScene', () => {
 
     expect(getScene({ minutes: 13 * 60, ...missing }).nightOpacity).toBe(0)
     expect(getScene({ minutes: 2 * 60, ...missing }).nightOpacity).toBe(1)
+  })
+})
+
+describe('sceneFor', () => {
+  it('uses the place’s own clock, not UTC', () => {
+    const scene = sceneFor({
+      now: Date.UTC(2026, 11, 22, 5, 0),
+      offsetSeconds: 8 * 3600,
+      sunrise: '2026-12-22T05:02',
+      sunset: '2026-12-22T19:15',
+    })
+
+    expect(scene.nightOpacity).toBe(0)
   })
 })
