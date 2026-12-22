@@ -27,4 +27,11 @@ describe('getScene', () => {
 
     expect(scene.nightOpacity).toBe(0.5)
   })
+
+  it('assumes 06:00 to 18:00 when sunrise and sunset are missing', () => {
+    const missing = { sunrise: null, sunset: null }
+
+    expect(getScene({ minutes: 13 * 60, ...missing }).nightOpacity).toBe(0)
+    expect(getScene({ minutes: 2 * 60, ...missing }).nightOpacity).toBe(1)
+  })
 })
