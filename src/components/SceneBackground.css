@@ -1,0 +1,22 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  background-position: 50% 50%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.scene-day {
+  background-image: url('/images/coast-day.webp');
+}
+
+.scene-night {
+  background-image: url('/images/coast-night.webp');
+  transition: opacity 1.5s linear;
+}

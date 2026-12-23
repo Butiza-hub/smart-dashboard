@@ -1,8 +1,11 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import useWeather from '../hooks/useWeather.js'
 import useSettings from '../settings/useSettings.js'
 import { timeFormatter, timeParts } from '../settings/format.js'
+import SceneBackground from '../components/SceneBackground.jsx'
+import { getScene, sceneFor } from '../lib/scene.js'
+import { toMinutes } from '../lib/clock.js'
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   weekday: 'long',
@@ -10,8 +13,17 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
   month: 'long',
 })
 
+// ?hour=3 or ?hour=13.5 previews the scene at that hour of the place's day.
+function hourFromQuery(params) {
+  const raw = params.get('hour')
+  if (raw === null || raw.trim() === '') return null
+  const hour = Number(raw)
+  return Number.isFinite(hour) && hour >= 0 && hour < 24 ? hour : null
+}
+
 export default function Landing() {
   const [now, setNow] = useState(() => new Date())
+  const [params] = useSearchParams()
   const weather = useWeather()
   const { settings } = useSettings()
 
@@ -27,8 +39,28 @@ export default function Landing() {
   // With a fixed city chosen in Settings, the tile names it.
   const cityName = ready && settings.location ? weather.place.split(',')[0] : null
 
+  // The scene follows the place's own clock once the weather has loaded.
+  // Until then it follows this device's clock, with 06:00 to 18:00 as daylight.
+  const today = ready ? weather.days[0] : null
+  const deviceOffset = -now.getTimezoneOffset() * 60
+  const previewHour = hourFromQuery(params)
+  const scene =
+    previewHour === null
+      ? sceneFor({
+          now: now.getTime(),
+          offsetSeconds: ready ? (weather.utcOffsetSeconds ?? deviceOffset) : deviceOffset,
+          sunrise: today?.sunrise ?? null,
+          sunset: today?.sunset ?? null,
+        })
+      : getScene({
+          minutes: Math.round(previewHour * 60),
+          sunrise: toMinutes(today?.sunrise),
+          sunset: toMinutes(today?.sunset),
+        })
+
   return (
     <main className="landing">
+      <SceneBackground nightOpacity={scene.nightOpacity} />
       <div className="grid" />
       <div className="glow" />
 
