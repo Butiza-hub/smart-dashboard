@@ -1,5 +1,7 @@
 # Smart Dashboard
 
+[![CI](https://github.com/Butiza-Hub/smart-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Butiza-Hub/smart-dashboard/actions/workflows/ci.yml)
+
 A personal dashboard for the things I check every day: the time, the weather, the news, the markets, a daily quote and what's on at the cinema. It works on a desktop and on a phone, in portrait and landscape.
 
 **Live site: [smart-dashboard-btz.netlify.app](https://smart-dashboard-btz.netlify.app/)**
