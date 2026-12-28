@@ -1,3 +1,4 @@
+import { relativeDay } from '../lib/day.js'
 import { useState, useEffect, useMemo } from 'react'
 import useSettings from '../settings/useSettings.js'
 import { timeFormatter, timeParts } from '../settings/format.js'
@@ -61,11 +62,6 @@ function buildClocks(clock) {
   ]
 }
 
-function relativeDay(zoneKey, localKey) {
-  if (zoneKey > localKey) return 'Tomorrow'
-  if (zoneKey < localKey) return 'Yesterday'
-  return 'Today'
-}
 
 export default function Time() {
   const [now, setNow] = useState(() => new Date())
