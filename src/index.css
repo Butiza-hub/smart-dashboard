@@ -82,7 +82,7 @@ p {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: #04060d url('/images/mother-city.webp') 55% 50% / cover no-repeat;
+  background: #04060d;
 }
 
 .glow {
