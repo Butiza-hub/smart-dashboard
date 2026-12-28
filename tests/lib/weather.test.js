@@ -32,6 +32,10 @@ describe('compass', () => {
   ])('turns %i degrees into %s', (degrees, expected) => {
     expect(compass(degrees)).toBe(expected)
   })
+
+  it.each([null, undefined])('shows a dash for %j', (value) => {
+    expect(compass(value)).toBe('–')
+  })
 })
 
 describe('uvLevel', () => {
