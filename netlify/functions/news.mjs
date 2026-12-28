@@ -23,7 +23,7 @@ function safeUrl(value) {
 
 export default async (request) => {
   const region = new URL(request.url).searchParams.get('region') ?? 'world'
-  const feed = FEEDS[region]
+  const feed = Object.hasOwn(FEEDS, region) ? FEEDS[region] : undefined
 
   if (!feed) {
     return Response.json({ error: 'Unknown region' }, { status: 400 })
