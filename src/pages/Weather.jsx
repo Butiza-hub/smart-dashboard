@@ -3,24 +3,13 @@ import useWeather from '../hooks/useWeather.js'
 import useSettings from '../settings/useSettings.js'
 import { formatHM } from '../settings/format.js'
 import { searchPlaces } from '../lib/geocode.js'
+import { percent, compass, uvLevel } from '../lib/weather.js'
 
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long' })
 const shortWeekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' })
 
 const toDate = (iso) => new Date(`${iso}T12:00:00`)
-const percent = (value) => (value == null ? '–' : `${value}%`)
-
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
-const compass = (degrees) => COMPASS[Math.round(degrees / 45) % 8]
-
-const uvLevel = (value) => {
-  if (value < 3) return 'Low'
-  if (value < 6) return 'Moderate'
-  if (value < 8) return 'High'
-  if (value < 11) return 'Very high'
-  return 'Extreme'
-}
 
 const tabs = [
   ['today', 'Today'],
