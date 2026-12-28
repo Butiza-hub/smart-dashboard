@@ -69,7 +69,7 @@ export function subscribe(listener) {
 }
 
 export function setSetting(name, value) {
-  if (!VALID[name]?.(value)) return
+  if (!Object.hasOwn(VALID, name) || !VALID[name](value)) return
   current = { ...current, [name]: value }
   try {
     localStorage.setItem(KEY, JSON.stringify(current))
