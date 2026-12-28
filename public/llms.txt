@@ -1,0 +1,8 @@
+# Smart Dashboard
+
+> A web dashboard with time, weather, news, markets, inspiration and movies.
+
+## Pages
+
+- [Home](https://smart-dashboard-btz.netlify.app/): clock, temperature and a day and night scene
+- [Weather](https://smart-dashboard-btz.netlify.app/weather): current conditions and forecast
