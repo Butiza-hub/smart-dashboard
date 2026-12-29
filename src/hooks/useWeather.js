@@ -36,15 +36,16 @@ const CONDITIONS = {
 
 const round = (value) => (value == null ? null : Math.round(value))
 
-// The visitor's own location is looked up once and remembered,
+// The visitor's own location is remembered once found,
 // so coming back from a searched city is instant.
 let ownPlace = null
 
-function locate() {
-  if (ownPlace) return Promise.resolve(ownPlace)
+// Resolves to the device's place, or null if it can't be had.
+// Calling this may show the browser's permission prompt.
+function askDevice() {
   return new Promise((resolve) => {
     if (!navigator.geolocation) {
-      resolve(FALLBACK)
+      resolve(null)
       return
     }
     navigator.geolocation.getCurrentPosition(
@@ -54,13 +55,25 @@ function locate() {
           longitude: pos.coords.longitude,
           name: 'Your location',
         }),
-      () => resolve(FALLBACK),
+      () => resolve(null),
       { timeout: 10000 },
     )
-  }).then((place) => {
-    ownPlace = place
-    return place
   })
+}
+
+async function alreadyAllowed() {
+  try {
+    const status = await navigator.permissions.query({ name: 'geolocation' })
+    return status.state === 'granted'
+  } catch {
+    return false
+  }
+}
+
+// On page load we only use the location if permission was given before.
+async function locate() {
+  if (!ownPlace && (await alreadyAllowed())) ownPlace = await askDevice()
+  return ownPlace ?? FALLBACK
 }
 
 // selected = a place chosen on the Weather page (temporary).
@@ -70,7 +83,8 @@ export default function useWeather(selected = null) {
   const unit = settings.unit === 'f' ? 'fahrenheit' : 'celsius'
   const target = selected ?? settings.location
   const place = target ? `${target.latitude},${target.longitude}` : 'auto'
-  const key = `${place}|${unit}`
+  const [attempt, setAttempt] = useState(0)
+  const key = `${place}|${unit}|${attempt}`
   const [result, setResult] = useState({ key: null, status: 'loading' })
 
   useEffect(() => {
@@ -126,6 +140,7 @@ export default function useWeather(selected = null) {
           weatherCode: data.current.weather_code,
           utcOffsetSeconds: data.utc_offset_seconds,
           place: spot.name,
+          fallback: spot === FALLBACK,
           days,
           hours,
         })
@@ -144,5 +159,15 @@ export default function useWeather(selected = null) {
     }
   }, [key, target, unit])
 
-  return result.key === key ? result : { status: 'loading' }
+  // Called from a button tap. Returns false if the location wasn't given.
+  async function requestLocation() {
+    const found = await askDevice()
+    if (!found) return false
+    ownPlace = found
+    setAttempt((n) => n + 1)
+    return true
+  }
+
+  const current = result.key === key ? result : { status: 'loading' }
+  return { ...current, requestLocation }
 }

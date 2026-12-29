@@ -4,6 +4,7 @@ import useSettings from '../settings/useSettings.js'
 import { formatHM } from '../settings/format.js'
 import { searchPlaces } from '../lib/geocode.js'
 import { percent, compass, uvLevel } from '../lib/weather.js'
+import './Landing.css'
 
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long' })
 const shortWeekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
@@ -22,15 +23,21 @@ export default function Weather() {
   const [selected, setSelected] = useState(null)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState({ status: 'idle', results: [] })
+  const [refused, setRefused] = useState(false)
   const weather = useWeather(selected)
   const { settings } = useSettings()
 
   // Times from the weather service are local 'YYYY-MM-DDTHH:MM' strings.
   const hm = (iso) => formatHM(iso ? iso.slice(11, 16) : null, settings.clock)
 
-  // The place shown when nothing has been searched: the fixed city from Settings, or the device.
-  const homeName = settings.location ? settings.location.name : 'Your location'
-  const homeShort = settings.location ? settings.location.name.split(',')[0] : 'my location'
+  // The place shown when nothing has been searched: the fixed city from Settings,
+  // the device, or Johannesburg until the location is shared.
+  const homeName = settings.location
+    ? settings.location.name
+    : weather.fallback
+      ? 'Johannesburg'
+      : 'Your location'
+  const homeShort = settings.location ? settings.location.name.split(',')[0] : 'home'
 
   const ready = weather.status === 'ready'
   const shown = ready ? view : 'today'
@@ -60,6 +67,10 @@ export default function Weather() {
   function backToHome() {
     setSelected(null)
     setView('today')
+  }
+
+  async function shareLocation() {
+    setRefused(!(await weather.requestLocation()))
   }
 
   let body
@@ -207,6 +218,13 @@ export default function Weather() {
             </button>
           )}
         </div>
+
+        {ready && weather.fallback && (
+          <button type="button" className="locate" onClick={shareLocation}>
+            Use my location
+          </button>
+        )}
+        {refused && <p className="muted note">Location isn’t available, so this is Johannesburg.</p>}
 
         <div className="tabs">
           {tabs.map(([key, label]) => (

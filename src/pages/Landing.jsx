@@ -6,6 +6,7 @@ import { timeFormatter, timeParts } from '../settings/format.js'
 import SceneBackground from '../components/SceneBackground.jsx'
 import { getScene, sceneFor } from '../lib/scene.js'
 import { toMinutes } from '../lib/clock.js'
+import './Landing.css'
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   weekday: 'long',
@@ -26,6 +27,7 @@ export default function Landing() {
   const [params] = useSearchParams()
   const weather = useWeather()
   const { settings } = useSettings()
+  const [refused, setRefused] = useState(false)
 
   const formatter = useMemo(() => timeFormatter(settings.clock), [settings.clock])
   const { time, period } = timeParts(formatter, now)
@@ -36,8 +38,9 @@ export default function Landing() {
   }, [])
 
   const ready = weather.status === 'ready'
-  // With a fixed city chosen in Settings, the tile names it.
-  const cityName = ready && settings.location ? weather.place.split(',')[0] : null
+  // With a fixed city, or before the location is shared, the tile names the city.
+  const cityName =
+    ready && (settings.location || weather.fallback) ? weather.place.split(',')[0] : null
 
   // The scene follows the place's own clock once the weather has loaded.
   // Until then it follows this device's clock, with 06:00 to 18:00 as daylight.
@@ -58,6 +61,10 @@ export default function Landing() {
           sunset: toMinutes(today?.sunset),
         })
 
+  async function shareLocation() {
+    setRefused(!(await weather.requestLocation()))
+  }
+
   return (
     <main className="landing">
       <SceneBackground nightOpacity={scene.nightOpacity} />
@@ -70,6 +77,12 @@ export default function Landing() {
           {time}
           {period && <span className="period">{period}</span>}
         </h1>
+        {ready && weather.fallback && (
+          <button type="button" className="locate" onClick={shareLocation}>
+            Use my location
+          </button>
+        )}
+        {refused && <p className="muted">Location isn’t available, so this is Johannesburg.</p>}
       </section>
 
       <Link to="/weather" className="temp-box" aria-label="Open the full weather forecast">
