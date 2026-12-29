@@ -18,7 +18,7 @@ A personal dashboard for the things I check every day: the time, the weather, th
 
 - **Landing page:** the clock and the temperature over a seaside scene that follows the sun. It fades from day to night around sunrise and sunset at the place the weather is for.
 - **Time:** a world clock alongside your local time.
-- **Weather:** current conditions and a 7-day forecast. It asks for your location, and if you say no it falls back to Johannesburg.
+- **Weather:** current conditions and a 7-day forecast. It shows Johannesburg at first, and asks for your location only if you tap **Use my location**.
 - **News:** headlines from the BBC.
 - **Markets:** live market widgets from TradingView.
 - **Inspiration:** a quote of the day.
@@ -32,7 +32,8 @@ The layout adapts to phones. In landscape on a phone there is a full-screen butt
 - [React](https://react.dev/) and [Vite](https://vitejs.dev/)
 - [React Router](https://reactrouter.com/)
 - [Netlify](https://www.netlify.com/) for hosting and serverless functions
-- [Vitest](https://vitest.dev/) for tests
+- [Vitest](https://vitest.dev/) and [React Testing Library](https://testing-library.com/) for tests
+- [GitHub Actions](https://github.com/features/actions) for continuous integration
 - Data from Open-Meteo, BBC News, ZenQuotes, TMDB and TradingView (see Credits)
 
 ## Run it locally
@@ -74,7 +75,7 @@ Open <http://localhost:8888>.
 **Server functions.** News, Movies and Inspiration don't call their sources straight from the browser. They go through three small functions in `netlify/functions`, for a few reasons:
 
 - The TMDB key stays on the server, in an environment variable. It is never shipped to visitors.
-- The functions check what they receive. The movies function rejects an unknown list and returns a clear error when the key is missing. A region that isn't two letters is ignored and left out of the request. The news function drops any link that isn't `https`.
+- The functions check what they receive. The movies function rejects an unknown list and returns a clear error when the key is missing. A region that isn't two letters is ignored and left out of the request. The news function rejects an unknown region and drops any link that isn't `https`.
 - The quote function has a fallback. If ZenQuotes fails, it asks DummyJSON, and if both fail, the page shows a plain message instead of breaking.
 
 **Day and night scene.** Two pictures of the same view, one by day and one at night, sit on top of each other. The night picture fades in and out as the sun rises and sets. The sunrise and sunset times, and the place's UTC offset, come from Open-Meteo, so the scene follows the place's own clock and not the visitor's. If a place has no sunrise or sunset, it assumes 06:00 to 18:00. To preview it, add `?hour=3` or `?hour=13` to the landing page address. The preview changes only what is shown and stores nothing.
@@ -89,7 +90,14 @@ Open <http://localhost:8888>.
 npm test
 ```
 
-Vitest runs tests for the quote and movies functions and for the day and night logic. The functions are tested with only `fetch` and the API key faked, so the real code runs. The scene logic is plain maths on numbers in `src/lib/scene.js` and `src/lib/clock.js`, and it was written test-first. Nothing in it depends on the real time of day.
+There are 93 Vitest tests. They cover:
+
+- the three server functions, with the network faked so the real code runs
+- the settings store, including tampered or blocked browser storage
+- the day and night logic and the small weather and date helpers
+- the background scene and full-screen button components
+
+GitHub Actions runs lint, the tests and a build on every push and pull request.
 
 ## Credits
 
